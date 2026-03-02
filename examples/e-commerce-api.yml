@@ -1,0 +1,120 @@
+# CodeRifts Policy: E-Commerce API
+# Use case: Multi-tenant e-commerce platform with payments, catalog, and inventory.
+# Team size: 20-40 engineers across 4 squads.
+# Key decisions:
+#   - Payments domain is critical (PCI compliance)
+#   - Black Friday freeze to protect peak revenue period
+#   - Sensitive patterns include PCI-related fields
+#   - Slack notifications for any payment-domain breaking changes
+
+schema:
+  - api/openapi.yaml
+
+failOnBreaking: true
+
+policy:
+  max_breaking_changes: 2
+  no_delete_endpoints: true
+  no_delete_required_fields: true
+  require_deprecation_before_removal: true
+  require_version_bump_on_breaking: true
+  freeze_on_risk_score: 70
+
+domains:
+  - name: payments
+    paths:
+      - /payments/**
+      - /checkout/**
+      - /refunds/**
+      - /subscriptions/**
+    owners:
+      - "@payments-team"
+    sensitivity: critical
+
+  - name: catalog
+    paths:
+      - /products/**
+      - /categories/**
+      - /search/**
+    owners:
+      - "@catalog-team"
+    sensitivity: medium
+
+  - name: inventory
+    paths:
+      - /inventory/**
+      - /warehouses/**
+      - /shipping/**
+    owners:
+      - "@logistics-team"
+    sensitivity: high
+
+  - name: customers
+    paths:
+      - /customers/**
+      - /addresses/**
+      - /wishlists/**
+    owners:
+      - "@customer-team"
+    sensitivity: high
+
+approval_matrix:
+  endpoint_removal: "@engineering-lead"
+  critical_domain_breaking: "@cto"
+  security_change: "@security-team"
+  required_field_removal: "@engineering-lead"
+
+freeze_periods:
+  - name: Black Friday / Cyber Monday
+    start: "2026-11-20"
+    end: "2026-12-02"
+    reason: Peak revenue period — no breaking changes allowed
+
+  - name: Holiday Season
+    start: "2026-12-20"
+    end: "2027-01-05"
+    reason: Holiday shopping season — reduced engineering capacity
+
+risk_scoring:
+  weights:
+    revenue_impact: 0.35
+    blast_radius: 0.25
+    app_compatibility: 0.15
+    security: 0.25
+
+security:
+  sensitive_patterns:
+    - credit_card
+    - card_number
+    - cvv
+    - expiry_date
+    - billing_address
+    - password
+    - token
+    - secret
+    - api_key
+    - ssn
+  fail_on_critical: true
+
+notifications:
+  slack:
+    webhook_url: "${SLACK_WEBHOOK_URL}"
+    on_breaking: true
+    on_risk_above: 50
+    channel: "#api-changes"
+
+linting:
+  enabled: true
+  rules:
+    naming_convention: true
+    consistent_errors: true
+    pagination_pattern: true
+
+overlap_detection: true
+generator_detection: true
+
+docs_paths:
+  - docs/**
+  - README.md
+  - CHANGELOG.md
+  - api-reference/**

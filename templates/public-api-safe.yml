@@ -1,0 +1,40 @@
+# CodeRifts Policy: Public API Safe
+# For public-facing APIs where backward compatibility is paramount.
+# External developers depend on your API contract.
+
+failOnBreaking: true
+
+policy:
+  max_breaking_changes: 0
+  no_delete_endpoints: true
+  no_delete_required_fields: true
+  require_deprecation_before_removal: true
+  require_version_bump_on_breaking: true
+  freeze_on_risk_score: 50
+
+approval_matrix:
+  endpoint_removal:
+    - api-team-lead
+  auth_change:
+    - security-team
+  field_removal:
+    - api-team-lead
+  type_change:
+    - api-team-lead
+
+risk_scoring:
+  weights:
+    revenue_impact: 0.35
+    blast_radius: 0.30
+    app_compatibility: 0.20
+    security: 0.15
+
+linting:
+  enabled: true
+  rules:
+    naming_convention: true
+    consistent_errors: true
+    pagination_pattern: true
+
+overlap_detection: true
+generator_detection: true

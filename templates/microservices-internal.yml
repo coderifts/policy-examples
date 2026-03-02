@@ -1,0 +1,49 @@
+# CodeRifts Policy: Microservices Internal
+# For internal service-to-service APIs in a microservices architecture.
+# Focus on blast radius and cross-service impact.
+
+failOnBreaking: true
+
+policy:
+  max_breaking_changes: 3
+  no_delete_endpoints: false
+  no_delete_required_fields: true
+  require_deprecation_before_removal: false
+  require_version_bump_on_breaking: true
+  freeze_on_risk_score: 80
+
+domains:
+  - name: payments
+    paths:
+      - /payments/**
+      - /billing/**
+    owner: payments-team
+    sensitivity: critical
+  - name: users
+    paths:
+      - /users/**
+      - /auth/**
+    owner: identity-team
+    sensitivity: high
+  - name: catalog
+    paths:
+      - /products/**
+      - /catalog/**
+    owner: catalog-team
+    sensitivity: medium
+
+risk_scoring:
+  weights:
+    revenue_impact: 0.20
+    blast_radius: 0.35
+    app_compatibility: 0.25
+    security: 0.20
+
+notifications:
+  slack:
+    webhook_url: "${SLACK_WEBHOOK_URL}"
+    on_breaking: true
+    on_risk_above: 60
+
+overlap_detection: true
+generator_detection: true

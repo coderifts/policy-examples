@@ -1,0 +1,61 @@
+# CodeRifts Policy: Fintech Strict
+# For regulated industries where API stability is critical.
+# Maximum governance, zero tolerance for unreviewed breaking changes.
+
+failOnBreaking: true
+
+policy:
+  max_breaking_changes: 0
+  no_delete_endpoints: true
+  no_delete_required_fields: true
+  require_deprecation_before_removal: true
+  require_version_bump_on_breaking: true
+  freeze_on_risk_score: 60
+
+approval_matrix:
+  endpoint_removal:
+    - security-team
+    - api-governance
+  auth_change:
+    - security-team
+  field_removal:
+    - api-governance
+
+freeze_periods:
+  - name: Q4 Code Freeze
+    start: "2026-11-15"
+    end: "2027-01-05"
+  - name: Audit Period
+    start: "2026-06-01"
+    end: "2026-06-15"
+
+risk_scoring:
+  weights:
+    revenue_impact: 0.30
+    blast_radius: 0.25
+    app_compatibility: 0.20
+    security: 0.25
+
+security:
+  sensitive_patterns:
+    - ssn
+    - social_security
+    - tax_id
+    - account_number
+    - routing_number
+    - credit_card
+    - cvv
+    - password
+    - secret
+    - token
+    - api_key
+
+linting:
+  enabled: true
+  rules:
+    naming_convention: true
+    consistent_errors: true
+    pagination_pattern: true
+
+overlap_detection: true
+generator_detection: true

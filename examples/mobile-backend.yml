@@ -1,0 +1,142 @@
+# CodeRifts Policy: Mobile Backend
+# Use case: Mobile app backend serving iOS and Android clients with version tracking.
+# Team size: 15-30 engineers, 2 mobile squads + 1 backend squad.
+# Key decisions:
+#   - App version tracking for iOS 3.2 and Android 4.1
+#   - Backward compatibility required for 2 major versions
+#   - High app compatibility risk weight (mobile releases are slow to update)
+#   - Push notification domain defined separately
+#   - Feature flag configuration for gradual rollout
+
+schema:
+  - api/mobile-api.yaml
+
+failOnBreaking: true
+
+policy:
+  max_breaking_changes: 2
+  no_delete_endpoints: true
+  no_delete_required_fields: true
+  require_deprecation_before_removal: true
+  require_version_bump_on_breaking: true
+  freeze_on_risk_score: 75
+
+domains:
+  - name: user-profile
+    paths:
+      - /users/**
+      - /profiles/**
+      - /preferences/**
+    owners:
+      - "@mobile-backend-team"
+    sensitivity: high
+
+  - name: content
+    paths:
+      - /feed/**
+      - /posts/**
+      - /media/**
+    owners:
+      - "@content-team"
+    sensitivity: medium
+
+  - name: notifications
+    paths:
+      - /notifications/**
+      - /push/**
+      - /devices/**
+    owners:
+      - "@notifications-team"
+    sensitivity: high
+
+  - name: payments
+    paths:
+      - /purchases/**
+      - /subscriptions/**
+      - /receipts/**
+    owners:
+      - "@payments-team"
+    sensitivity: critical
+
+  - name: auth
+    paths:
+      - /auth/**
+      - /sessions/**
+      - /tokens/**
+    owners:
+      - "@identity-team"
+    sensitivity: critical
+
+app_versions:
+  - name: iOS
+    api_version: "3.2"
+  - name: Android
+    api_version: "4.1"
+  - name: iOS (legacy)
+    api_version: "2.8"
+  - name: Android (legacy)
+    api_version: "3.5"
+
+approval_matrix:
+  endpoint_removal: "@mobile-lead"
+  critical_domain_breaking: "@engineering-director"
+  security_change: "@security-team"
+  required_field_removal: "@mobile-lead"
+
+freeze_periods:
+  - name: App Store Review Period
+    start: "2026-12-10"
+    end: "2026-12-25"
+    reason: iOS App Store review cycle — no backend breaking changes
+
+risk_scoring:
+  weights:
+    revenue_impact: 0.20
+    blast_radius: 0.20
+    app_compatibility: 0.40
+    security: 0.20
+
+security:
+  sensitive_patterns:
+    - password
+    - token
+    - secret
+    - device_token
+    - push_token
+    - biometric
+    - pin
+  fail_on_critical: true
+
+notifications:
+  slack:
+    webhook_url: "${SLACK_WEBHOOK_URL}"
+    on_breaking: true
+    on_risk_above: 50
+    channel: "#mobile-api-changes"
+
+linting:
+  enabled: true
+  rules:
+    naming_convention: true
+    consistent_errors: true
+    pagination_pattern: true
+
+flags:
+  enabled: true
+  stale_days: 60
+  aging_days: 21
+  scan_scope: diff
+
+reviews:
+  enabled: true
+  ttfr_warning_hours: 6
+  max_reviewer_load: 8
+  large_pr_lines: 400
+
+overlap_detection: true
+generator_detection: true
+
+docs_paths:
+  - docs/**
+  - README.md
+  - CHANGELOG.md
