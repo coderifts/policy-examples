@@ -4,14 +4,15 @@ Ready-made `.coderifts.yml` governance policies for API breaking change detectio
 
 ## What is CodeRifts?
 
-[CodeRifts](https://coderifts.com) is a GitHub App that detects breaking API changes in OpenAPI schemas on every pull request. It posts a governance report with risk scoring, policy enforcement, and migration estimates.
+[CodeRifts](https://coderifts.com) detects breaking API changes in OpenAPI schemas on every pull request. It works with GitHub, GitLab, Bitbucket, and any CI/CD pipeline.
 
 **Install:** https://github.com/apps/coderifts
+**Integrations:** https://coderifts.com/integrations/
 **Live demo:** https://github.com/coderifts/demo/pull/2
 
 ## Quick Start
 
-Pick a template, copy it to your repo root as `.coderifts.yml`, and install the GitHub App.
+Pick a template, copy it to your repo root as `.coderifts.yml`, and connect CodeRifts to your CI/CD.
 
 Or use the CLI:
 
@@ -28,6 +29,19 @@ npx coderifts init fintech       # Fintech Strict
 npx coderifts init public-api    # Public API Safe
 npx coderifts init microservices # Microservices Internal
 ```
+
+## Works Everywhere You Code
+
+| Platform | How |
+|---|---|
+| GitHub App | Zero-config, one-click install |
+| GitHub Actions | `uses: coderifts/action@v1` |
+| GitLab CI | CI/CD Catalog component |
+| Bitbucket Pipelines | Docker pipe |
+| REST API | Bearer token, any CI/CD system |
+| CLI | `npx coderifts diff` |
+
+Full integration docs: [coderifts.com/integrations/](https://coderifts.com/integrations/)
 
 ## Templates
 
@@ -72,9 +86,9 @@ Real-world configurations contributed by the community:
 ## How It Works
 
 1. Copy a template to your repo root as `.coderifts.yml`
-2. Install the [CodeRifts GitHub App](https://github.com/apps/coderifts)
+2. Connect CodeRifts via any integration: [GitHub App](https://github.com/apps/coderifts), [GitHub Actions](https://coderifts.com/integrations/github-actions/), [GitLab CI](https://coderifts.com/integrations/gitlab/), [Bitbucket Pipelines](https://coderifts.com/integrations/bitbucket/), [REST API](https://coderifts.com/integrations/api/), or [CLI](https://coderifts.com/integrations/cli/)
 3. Open a PR that changes an OpenAPI schema
-4. CodeRifts posts a governance report as a PR comment
+4. CodeRifts posts a governance report
 
 The report includes:
 
