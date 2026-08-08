@@ -1,0 +1,51 @@
+# CodeRifts Policy: AI Agent Platform
+# For APIs consumed by AI agents and MCP tool surfaces.
+# Agent consumers cannot renegotiate contracts at runtime — a removed field
+# or endpoint is a hard break for automated callers (no human can "adapt").
+# Portable policy vocabulary only (same keys as other templates).
+
+failOnBreaking: true
+
+policy:
+  # Zero tolerance: any breaking change blocks the check.
+  max_breaking_changes: 0
+  # Removals that break tool schemas / agent bindings are never silent.
+  no_delete_endpoints: true
+  no_delete_required_fields: true
+  require_deprecation_before_removal: true
+  require_version_bump_on_breaking: true
+  # Freeze merges when risk is elevated (agents amplify blast radius).
+  freeze_on_risk_score: 55
+
+# Who must approve high-impact contract changes for agent-facing surfaces.
+approval_matrix:
+  endpoint_removal:
+    - agent-platform-owners
+    - api-governance
+  field_removal:
+    - agent-platform-owners
+  auth_change:
+    - security-team
+    - agent-platform-owners
+  type_change:
+    - agent-platform-owners
+
+freeze_periods: []
+
+risk_scoring:
+  # dimension_weights is the key the engine reads (0-100 scale, relative weights)
+  dimension_weights:
+    revenue_impact: 20
+    blast_radius: 35
+    app_compatibility: 30
+    security: 15
+
+linting:
+  enabled: true
+  rules:
+    naming_convention: true
+    consistent_errors: true
+    pagination_pattern: true
+
+overlap_detection: true
+generator_detection: true
